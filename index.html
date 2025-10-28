@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>N Clock - Digital</title>
+<style>
+body { font-family: -apple-system, sans-serif; text-align: center; padding: 30px; background: #fff; }
+.mode-switch { margin-bottom: 20px; }
+.mode-switch button { font-size: 18px; padding: 10px 20px; margin: 0 5px; cursor: pointer; border-radius: 10px; border: none; }
+.mode-switch button.active { background: #007AFF; color: #fff; }
+
+#clockDisplay, #stopwatchDisplay { font-size: 70px; font-weight: bold; margin: 30px 0; font-variant-numeric: tabular-nums; }
+
+.stopwatch-controls button { font-size: 22px; padding: 10px 20px; margin: 0 10px; border-radius: 12px; border: none; cursor: pointer; color: #fff; }
+#startStopBtn { background: green; }
+#resetBtn { background: gray; }
+
+.slider-container { margin-top: 30px; }
+input[type=range] { width: 300px; height: 8px; border-radius: 5px; accent-color: black; }
+</style>
+</head>
+<body>
+
+<div class="mode-switch">
+  <button id="clockBtn" class="active">時計</button>
+  <button id="stopwatchBtn">ストップウォッチ</button>
+</div>
+
+<div id="clockDisplay">00:00:00</div>
+<div id="stopwatchDisplay" style="display:none;">00:00:00</div>
+
+<div class="stopwatch-controls" style="display:none;">
+  <button id="startStopBtn">START</button>
+  <button id="resetBtn">RESET</button>
+</div>
+
+<div class="slider-container">
+  <label>1日の長さ: <span id="speedDisplay">24</span> 時間</label><br>
+  <input type="range" id="speedSlider" min="12" max="48" value="24">
+</div>
+
+<script>
+let speed = 24;
+let mode = 'clock';
+let elapsedTime = 0;
+let running = false;
+
+const clockDisplay = document.getElementById('clockDisplay');
+const stopwatchDisplay = document.getElementById('stopwatchDisplay');
+const startStopBtn = document.getElementById('startStopBtn');
+const resetBtn = document.getElementById('resetBtn');
+const speedSlider = document.getElementById('speedSlider');
+const speedDisplay = document.getElementById('speedDisplay');
+const clockBtn = document.getElementById('clockBtn');
+const stopwatchBtn = document.getElementById('stopwatchBtn');
+const stopwatchControls = document.querySelector('.stopwatch-controls');
+
+speedSlider.oninput = () => {
+  speed = Number(speedSlider.value);
+  speedDisplay.textContent = speed;
+};
+
+clockBtn.onclick = () => {
+  mode = 'clock';
+  clockDisplay.style.display = 'block';
+  stopwatchDisplay.style.display = 'none';
+  stopwatchControls.style.display = 'none';
+  clockBtn.classList.add('active');
+  stopwatchBtn.classList.remove('active');
+};
+
+stopwatchBtn.onclick = () => {
+  mode = 'stopwatch';
+  clockDisplay.style.display = 'none';
+  stopwatchDisplay.style.display = 'block';
+  stopwatchControls.style.display = 'block';
+  stopwatchBtn.classList.add('active');
+  clockBtn.classList.remove('active');
+};
+
+startStopBtn.onclick = () => {
+  running = !running;
+  startStopBtn.textContent = running ? 'STOP' : 'START';
+  startStopBtn.style.background = running ? 'red' : 'green';
+};
+
+resetBtn.onclick = () => {
+  elapsedTime = 0;
+  updateStopwatchDisplay();
+};
+
+function updateClock() {
+  const now = new Date();
+  const totalSeconds = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
+  const customSeconds = totalSeconds * (24/speed);
+
+  const h = Math.floor(customSeconds/3600)%24;
+  const m = Math.floor(customSeconds/60)%60;
+  const s = Math.floor(customSeconds)%60;
+
+  clockDisplay.textContent = 
+    String(h).padStart(2,'0') + ':' +
+    String(m).padStart(2,'0') + ':' +
+    String(s).padStart(2,'0');
+}
+
+function updateStopwatchDisplay() {
+  const hr = Math.floor(elapsedTime/3600);
+  const min = Math.floor(elapsedTime/60)%60;
+  const sec = elapsedTime%60;
+
+  stopwatchDisplay.textContent = 
+    String(hr).padStart(2,'0') + ':' +
+    String(min).padStart(2,'0') + ':' +
+    String(sec).padStart(2,'0');
+}
+
+// メインループ
+setInterval(() => {
+  if(mode === 'clock') {
+    updateClock();
+  } else if(mode === 'stopwatch' && running) {
+    elapsedTime += 1 * (24/speed);
+    elapsedTime = Math.floor(elapsedTime);
+    updateStopwatchDisplay();
+  }
+}, 1000/30);
+</script>
+
+</body>
+</html>
